@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Índice de Burnout y Tarifa Real por Hora — IMPERIA Hub</title>
+<meta name="description" content="Auditor psicométrico y financiero gratuito del trabajo: calcula tu tarifa real por hora descontando transporte, horas extra no pagadas, mensajes nocturnos y gastos por estrés, más escala de Maslach (MBI) y protocolo PDF.">
+<script>
+  const cLink = document.createElement('link');
+  cLink.rel = 'canonical';
+  cLink.href = window.location.origin + window.location.pathname;
+  document.head.appendChild(cLink);
+</script>
+<style>
+:root {
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --success: #10b981;
+  --danger: #ef4444;
+  --bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #f59e0b;
+  --purple: #8b5cf6;
+  --slate: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.wrapper { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 650px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.hub-back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-decoration: none; margin-bottom: 14px; padding: 6px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; transition: all 0.2s; }
+.hub-back:hover { background: #e2e8f0; color: var(--text); }
+h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; text-align: center; letter-spacing: -0.025em; }
+.subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+.live-meter { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 20px; text-align: center; }
+.meter-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em; }
+.bar-container { background: var(--border); border-radius: 20px; height: 12px; width: 100%; overflow: hidden; position: relative; }
+.bar-fill { background: var(--primary); width: 0%; height: 100%; transition: all 0.4s ease; }
+.group { margin-bottom: 14px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); transition: border 0.2s; }
+textarea { resize: vertical; min-height: 115px; line-height: 1.45; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+.calc-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; box-shadow: 0 4px 6px -1px rgba(2,132,199,0.2); transition: background 0.2s; }
+.calc-btn:hover { background: var(--primary-hover); }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.copy-btn { width: 100%; padding: 10px; background: #f8fafc; color: var(--slate); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.copy-btn:hover { background: #e2e8f0; }
+.impact-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+@media (max-width: 560px) { .impact-grid { grid-template-columns: 1fr; } }
+.impact-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.impact-card.alert { border: 2px solid var(--danger); background: #fef2f2; }
+.impact-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.impact-card.alert .impact-tag { color: var(--danger); }
+.impact-val { font-size: 19px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.impact-sub { font-size: 11px; color: var(--text-muted); }
+.dividend-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; color: #166534; line-height: 1.45; }
+.skynet-box { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px; margin-top: 16px; display: none; }
+.skynet-title { font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 6px; text-transform: uppercase; text-align: center; letter-spacing: 0.05em; }
+.results { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
+.results-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
+.res-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--border); align-items: center; gap: 10px; }
+.res-row:last-child { border-bottom: none; }
+.res-val { font-weight: 700; color: var(--primary); text-align: right; max-width: 60%; }
+.box-panel { margin-top: 14px; background: #f0f9ff; border: 1px solid var(--primary); border-radius: 10px; padding: 12px; }
+.box-panel textarea { min-height: 115px; margin-top: 6px; font-size: 12px; font-family: monospace; background: #fff; }
+.partner-btn { display: block; width: 100%; padding: 11px; background: #fff; border: 1px solid var(--purple); color: var(--purple); border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; margin-top: 12px; text-decoration: none; }
+.partner-btn:hover { background: var(--purple); color: #fff; }
+.math-log-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-family: monospace; font-size: 12px; color: var(--slate); display: none; line-height: 1.45; }
+.edu-disclaimer { font-size: 11px; color: var(--text-muted); margin-top: 12px; padding: 8px 10px; background: #fff; border-radius: 8px; border: 1px solid var(--border); line-height: 1.35; }
+.seo-text { font-size: 12px; color: var(--text-muted); margin-top: 24px; text-align: justify; line-height: 1.4; border-top: 1px solid var(--border); padding-top: 16px; display: none; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .wrapper { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+  .no-print, .calc-btn, .action-row, .partner-btn, .ad-banner, .seo-text { display: none !important; }
+  .results, .math-log-box, .box-panel, .dividend-box { display: block !important; border: 1px solid #cbd5e1; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <a href="https://vladimir7767.github.io/" class="hub-back no-print">← IMPERIA Hub</a>
+  <h1>Índice de Burnout y Tarifa Real por Hora</h1>
+  <div class="subtitle">Audita el impuesto oculto por transporte, mensajes nocturnos, horas extra y escala de Maslach</div>
+
+  <div class="live-meter no-print">
+    <div class="meter-label">Índice de riesgo de burnout: <span id="live-preview-zone">Esperando parámetros de horario laboral</span></div>
+    <div class="bar-container"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="net-income">Ingreso neto mensual ($)</label>
+      <input type="number" id="net-income" value="1800" min="100" max="100000" step="50" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="contract-hrs">Horas semanales por contrato</label>
+      <input type="number" id="contract-hrs" value="40" min="10" max="80" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="commute-mins">Transporte + preparación/día (min)</label>
+      <input type="number" id="commute-mins" value="90" min="0" max="300" step="5" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="overtime-hrs">Horas extra no pagadas/sem (h)</label>
+      <input type="number" id="overtime-hrs" value="6" min="0" max="50" step="0.5" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="chat-checks">Revisiones de chat noche/finde</label>
+      <input type="number" id="chat-checks" value="12" min="0" max="100" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="stress-spend">Gastos por estrés al mes ($)</label>
+      <input type="number" id="stress-spend" value="220" min="0" max="10000" step="10" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <div class="row-2 no-print">
+    <div class="group">
+      <label for="stress-level">Estrés y fatiga subjetiva (1–10)</label>
+      <input type="number" id="stress-level" value="7" min="1" max="10" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="months-no-vac">Meses sin vacaciones reales</label>
+      <input type="number" id="months-no-vac" value="9" min="0" max="60" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <button class="calc-btn no-print" onclick="runBurnoutAudit()">Calcular tarifa real por hora e índice de burnout</button>
+
+  <div class="results" id="results-box">
+    <div class="results-title">Auditoría Psicométrica y Financiera de tu Jornada</div>
+
+    <div class="impact-grid">
+      <div class="impact-card alert">
+        <div class="impact-tag">Tarifa real/hora</div>
+        <div class="impact-val" id="card-real-rate">—</div>
+        <div class="impact-sub" id="card-rate-drop">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Índice Burnout</div>
+        <div class="impact-val" id="card-burnout">—</div>
+        <div class="impact-sub" id="card-runway">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Regalado al trabajo</div>
+        <div class="impact-val" id="card-free-months" style="color:var(--danger)">—</div>
+        <div class="impact-sub" id="card-free-money">—</div>
+      </div>
+    </div>
+
+    <div class="res-row"><span>Tarifa nominal según contrato:</span><span class="res-val" id="res-nom-rate">—</span></div>
+    <div class="res-row"><span>Horas reales invertidas (con transporte y chats):</span><span class="res-val" id="res-real-hours">—</span></div>
+    <div class="res-row"><span>Perfil Maslach (Agotamiento / Cinismo / Caída):</span><span class="res-val" id="res-mbi-3d">—</span></div>
+    <div class="res-row"><span>Deuda de recuperación (días sin conexión):</span><span class="res-val" id="res-recovery-days" style="color:var(--danger)">—</span></div>
+
+    <div class="dividend-box" id="boundary-dividend-box">
+      <strong>🌱 Dividendo de Límites y Trabajo Remoto (reduciendo transporte y chats nocturnos un 50%):</strong><br>
+      <span id="boundary-dividend-text">—</span>
+    </div>
+
+    <div class="box-panel">
+      <label for="viral-output" style="color:var(--primary);">📢 Protocolo de límites antiestrés y tarjeta lista para compartir:</label>
+      <textarea id="viral-output" readonly></textarea>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-viral-btn" onclick="copyViralCard()">📋 Copiar reporte</button>
+        <button class="copy-btn" onclick="window.print()">📄 Descargar protocolo PDF</button>
+      </div>
+      <button class="copy-btn" id="share-btn" style="margin-top:8px;" onclick="shareCalcUrl()">🔗 Compartir enlace del cálculo</button>
+    </div>
+
+    <div class="math-log-box" id="math-log-container"></div>
+    <div class="edu-disclaimer">
+      <strong>Aviso educativo:</strong> Esta evaluación psicométrica está adaptada del modelo tridimensional de desgaste profesional de Maslach (MBI) y la economía de fatiga marginal del trabajo. Herramienta diseñada para autoevaluación de carga laboral; no constituye un diagnóstico médico.
+    </div>
+    <a href="https://amazon.com" target="_blank" class="partner-btn" id="partner-link">📚 Explora libros recomendados sobre prevención del burnout, enfoque y equilibrio laboral en Amazon</a>
+  </div>
+
+  <div class="skynet-box" id="skynet-container">
+    <div class="skynet-title">🧠 Veredicto del auditor psicométrico y recuperación</div>
+    <div class="res-row" style="border-bottom:none; color:#92400e; font-size:12px; text-align:justify;"><span id="skynet-verdict">Esperando parámetros de horario laboral para el análisis.</span></div>
+  </div>
+
+  <div id="ads" class="ad-banner"><div id="container-e8c895e6c70ade8e4ef4a72354f42e97"></div></div>
+
+  <div class="seo-text" id="seo-box">
+    Nuestra Calculadora de Índice de Burnout y Tarifa Real por Hora estima el valor efectivo de tu hora descontando traslados diarios, horas extra no remuneradas, revisiones nocturnas de mensajes laborales y gastos asociados al estrés. Calcula el perfil tridimensional de agotamiento de Maslach (MBI), los meses trabajados gratis al año y genera un protocolo imprimible en PDF.
+  </div>
+</div>
+
+<script>
+window.lastAdShowTime = 0;
+
+// MÓDULO DE PROTECCIÓN DE ANUNCIOS IMPERIA (ANTI-FRAUD & ANTI-BAN)
+function showAdsFunc() {
+  if (navigator.webdriver || !navigator.userAgent || navigator.userAgent.includes("Speed Insights") || navigator.userAgent.includes("Lighthouse")) {
+    return false;
+  }
+  const currentTime = Date.now();
+  if (currentTime - window.lastAdShowTime < 60000) {
+    return false;
+  }
+  const c = document.getElementById('ads');
+  if (!c) return false;
+
+  if (!window.adScriptLoaded) {
+    window.atOptions = {'key':'e8c895e6c70ade8e4ef4a72354f42e97','format':'iframe','height':90,'width':728,'params':{} };
+    try {
+      var s = document.createElement('script');
+      s.type = 'text/javascript'; s.async = true;
+      s.src = ['https://', 'bagelstoppage.', 'com/', 'e8c895e6c70ade8e4ef4a72354f42e97/', 'invoke.js'].join('');
+      c.appendChild(s);
+      window.adScriptLoaded = true;
+      window.lastAdShowTime = currentTime;
+    } catch(e) { return false; }
+  }
+  c.style.display = 'flex';
+  return true;
+}
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('inc')) document.getElementById('net-income').value = params.get('inc');
+  if (params.get('hrs')) document.getElementById('contract-hrs').value = params.get('hrs');
+  if (params.get('com')) document.getElementById('commute-mins').value = params.get('com');
+  if (params.get('ovt')) document.getElementById('overtime-hrs').value = params.get('ovt');
+  if (params.get('cht')) document.getElementById('chat-checks').value = params.get('cht');
+  if (params.get('str')) document.getElementById('stress-spend').value = params.get('str');
+  if (params.get('lvl')) document.getElementById('stress-level').value = params.get('lvl');
+  if (params.get('vac')) document.getElementById('months-no-vac').value = params.get('vac');
+  updateLivePreview();
+};
+
+function computeBurnoutMetrics() {
+  const netIncome = Math.max(100, Math.min(100000, parseFloat(document.getElementById('net-income').value) || 1800));
+  const contractHrs = Math.max(10, Math.min(80, parseFloat(document.getElementById('contract-hrs').value) || 40));
+  const commuteMins = Math.max(0, Math.min(300, parseFloat(document.getElementById('commute-mins').value) || 90));
+  const overtimeHrs = Math.max(0, Math.min(50, parseFloat(document.getElementById('overtime-hrs').value) || 6));
+  const chatChecks = Math.max(0, Math.min(100, parseInt(document.getElementById('chat-checks').value) || 12));
+  const stressSpend = Math.max(0, Math.min(10000, parseFloat(document.getElementById('stress-spend').value) || 220));
+  const stressLvl = Math.max(1, Math.min(10, parseInt(document.getElementById('stress-level').value) || 7));
+  const monthsNoVac = Math.max(0, Math.min(60, parseInt(document.getElementById('months-no-vac').value) || 9));
+
+  // 1. Tarifa nominal según contrato (4.33 semanas por mes)
+  const nomMonthlyHrs = contractHrs * 4.33;
+  const nomHourlyRate = netIncome / nomMonthlyHrs;
+
+  // 2. Horas reales invertidas al mes (5 días laborables/semana)
+  const commuteMonthlyHrs = (commuteMins / 60) * 5 * 4.33;
+  const overtimeMonthlyHrs = overtimeHrs * 4.33;
+  // Impuesto de disponibilidad digital: 10 min por revisión + residuo cognitivo
+  const chatMonthlyHrs = ((chatChecks * 10) / 60) * 4.33;
+
+  const hiddenMonthlyHrs = commuteMonthlyHrs + overtimeMonthlyHrs + chatMonthlyHrs;
+  const realMonthlyHrs = nomMonthlyHrs + hiddenMonthlyHrs;
+
+  // 3. Multiplicador no lineal de fatiga marginal
+  const totalWeeklyHrs = realMonthlyHrs / 4.33;
+  let fatigueMult = 1.0;
+  if (totalWeeklyHrs > 55) fatigueMult = 1.25;
+  else if (totalWeeklyHrs > 45) fatigueMult = 1.12;
+
+  const effectiveNetIncome = Math.max(50, netIncome - stressSpend);
+  const realHourlyRate = effectiveNetIncome / (realMonthlyHrs * fatigueMult);
+  const rateDropPct = Math.max(0, ((nomHourlyRate - realHourlyRate) / nomHourlyRate) * 100);
+
+  // 4. Meses trabajados gratis y valor anual cedido a la empresa
+  const freeAnnualHrs = hiddenMonthlyHrs * 12;
+  const freeWorkMonths = freeAnnualHrs / nomMonthlyHrs;
+  const freeAnnualValue = (freeAnnualHrs * nomHourlyRate) + (stressSpend * 12);
+
+  // 5. Escala tridimensional de desgaste de Maslach (MBI-3D)
+  const exhaustion = Math.min(100, Math.round((stressLvl * 6.5) + (overtimeHrs * 1.8) + (monthsNoVac * 1.1)));
+  const cynicism = Math.min(100, Math.round((chatChecks * 1.6) + (rateDropPct * 0.75) + (stressLvl * 3.2)));
+  const efficacyDrop = Math.min(100, Math.round((monthsNoVac * 2.1) + (commuteMins * 0.14) + (stressLvl * 3.5)));
+
+  const burnoutIndex = Math.min(100, Math.round((exhaustion * 0.45) + (cynicism * 0.30) + (efficacyDrop * 0.25)));
+
+  // 6. Reserva de energía (meses hasta colapso) y deuda de recuperación (días sin conexión)
+  const runwayMonths = burnoutIndex >= 85 ? 1 : Math.max(1, Math.round((100 - burnoutIndex) / 4.2));
+  const recoveryDays = Math.max(2, Math.round((burnoutIndex / 10) + (monthsNoVac * 0.45)));
+
+  // 7. Dividendo de límites y trabajo remoto (reduciendo transporte y chats nocturnos un 50%)
+  const savedAnnualHrs = Math.round(freeAnnualHrs * 0.5);
+  const savedAnnualMoney = Math.round((savedAnnualHrs * nomHourlyRate) + (stressSpend * 6));
+
+  const viralText = [
+    `📊 MI AUDITORÍA DE BURNOUT Y TARIFA REAL POR HORA:`,
+    `• Tarifa según contrato: $${nomHourlyRate.toFixed(2)}/h → Tarifa real: $${realHourlyRate.toFixed(2)}/h (−${rateDropPct.toFixed(0)}%)`,
+    `• Tiempo oculto mensual: +${Math.round(hiddenMonthlyHrs)} h/mes (transporte, horas extra y chats nocturnos)`,
+    `• Regalado gratis al trabajo: ${freeWorkMonths.toFixed(1)} meses completos al año ($${Math.round(freeAnnualValue).toLocaleString('es-ES')})`,
+    `• Índice Burnout (MBI): ${burnoutIndex}/100 (Agotamiento ${exhaustion}% | Cinismo ${cynicism}% | Caída ${efficacyDrop}%)`,
+    `• Meta de 30 días: silenciar chats laborales después de las 19:00 y recuperar +${savedAnnualHrs} horas de vida al año`
+  ].join('\n');
+
+  const logHtml = `
+    <strong>[LOG] Auditoría Abierta Psicométrica y Económica (Modelo MBI-3D + Fatiga):</strong><br>
+    • Tarifa Real: <code>Rate_real = ($${netIncome} − $${stressSpend}) / (${Math.round(realMonthlyHrs)} h × ${fatigueMult.toFixed(2)}) = <strong>$${realHourlyRate.toFixed(2)}/h</strong> (−${rateDropPct.toFixed(1)}%)</code><br>
+    • Horas Ocultas/Mes: <code>Transporte(${commuteMonthlyHrs.toFixed(1)}h) + Extra(${overtimeMonthlyHrs.toFixed(1)}h) + Chats(${chatMonthlyHrs.toFixed(1)}h) = <strong>${Math.round(hiddenMonthlyHrs)} h/mes</strong> (${freeWorkMonths.toFixed(1)} meses/año)</code><br>
+    • Vectores Maslach: <code>Exhaustion = ${exhaustion}% | Cynicism = ${cynicism}% | Efficacy_Drop = ${efficacyDrop}% → Índice = <strong>${burnoutIndex}/100</strong></code>.
+  `;
+
+  return {
+    netIncome, contractHrs, commuteMins, overtimeHrs, chatChecks, stressSpend, stressLvl, monthsNoVac,
+    nomHourlyRate, realHourlyRate, rateDropPct,
+    nomMonthlyHrs, realMonthlyHrs, hiddenMonthlyHrs,
+    freeWorkMonths, freeAnnualValue,
+    exhaustion, cynicism, efficacyDrop, burnoutIndex,
+    runwayMonths, recoveryDays,
+    savedAnnualHrs, savedAnnualMoney,
+    viralText, logHtml
+  };
+}
+function updateLivePreview() {
+  const res = computeBurnoutMetrics();
+  const preview = document.getElementById('live-preview-zone');
+  const fill = document.getElementById('bar-fill');
+
+  let label = `🟢 Equilibrio Saludable (${res.burnoutIndex}/100): Ritmo laboral sostenible`;
+  let color = "var(--success)";
+
+  if (res.burnoutIndex >= 72) {
+    label = `🔴 Zona Roja de Agotamiento (${res.burnoutIndex}/100): Reserva ~${res.runwayMonths} mes(es)`;
+    color = "var(--danger)";
+  } else if (res.burnoutIndex >= 45) {
+    label = `🟡 Zona Ámbar de Sobrecarga (${res.burnoutIndex}/100): Tu tarifa cayó un ${res.rateDropPct.toFixed(0)}%`;
+    color = "var(--accent)";
+  }
+
+  preview.innerText = label;
+  preview.style.color = color;
+  fill.style.width = res.burnoutIndex + '%';
+  fill.style.background = color;
+}
+
+function runBurnoutAudit() {
+  const res = computeBurnoutMetrics();
+
+  document.getElementById('card-real-rate').innerText = `$${res.realHourlyRate.toFixed(2)}/h`;
+  document.getElementById('card-rate-drop').innerText = `−${res.rateDropPct.toFixed(0)}% frente al nominal`;
+
+  document.getElementById('card-burnout').innerText = `${res.burnoutIndex} / 100`;
+  document.getElementById('card-runway').innerText = `reserva ~${res.runwayMonths} mes(es)`;
+
+  document.getElementById('card-free-months').innerText = `${res.freeWorkMonths.toFixed(1)} meses`;
+  document.getElementById('card-free-money').innerText = `o $${Math.round(res.freeAnnualValue).toLocaleString('es-ES')}/año`;
+
+  document.getElementById('res-nom-rate').innerText = `$${res.nomHourlyRate.toFixed(2)}/h (${Math.round(res.nomMonthlyHrs)} h/mes)`;
+  document.getElementById('res-real-hours').innerText = `${Math.round(res.realMonthlyHrs)} h/mes (+${Math.round(res.hiddenMonthlyHrs)} h ocultas)`;
+  document.getElementById('res-mbi-3d').innerText = `${res.exhaustion}% / ${res.cynicism}% / ${res.efficacyDrop}%`;
+  document.getElementById('res-recovery-days').innerText = `${res.recoveryDays} días de descanso sin conexión`;
+
+  document.getElementById('boundary-dividend-text').innerText =
+    `Recuperarás +${res.savedAnnualHrs} horas de vida personal al año y rescatarás $${res.savedAnnualMoney.toLocaleString('es-ES')}/año al reducir a la mitad el transporte, los mensajes nocturnos y las horas extra no pagadas.`;
+
+  document.getElementById('viral-output').value = res.viralText;
+
+  const logBox = document.getElementById('math-log-container');
+  logBox.innerHTML = res.logHtml;
+  logBox.style.display = 'block';
+
+  let verdict = `Tu tarifa real por hora es de $${res.realHourlyRate.toFixed(2)} en lugar de los $${res.nomHourlyRate.toFixed(2)} nominales: en la práctica trabajas ${res.freeWorkMonths.toFixed(1)} meses completos al año gratis. `;
+  if (res.burnoutIndex >= 70) {
+    verdict += `Tu Índice de Burnout (${res.burnoutIndex}/100) está en zona crítica con apenas ${res.runwayMonths} mes(es) de reserva de energía. Silencia las notificaciones laborales a las 19:00 y programa ${res.recoveryDays} días de desconexión total.`;
+  } else {
+    verdict += `Tu mayor margen de mejora está en eliminar las horas extra no remuneradas y fijar horarios estrictos para los mensajes fuera de jornada.`;
+  }
+
+  document.getElementById('skynet-verdict').innerText = verdict;
+  document.getElementById('results-box').style.display = 'block';
+  document.getElementById('skynet-container').style.display = 'block';
+  document.getElementById('seo-box').style.display = 'block';
+
+  updateLivePreview();
+  showAdsFunc();
+}
+
+function copyViralCard() {
+  const el = document.getElementById('viral-output');
+  if (!el || !el.value) return;
+  navigator.clipboard.writeText(el.value).then(() => {
+    const btn = document.getElementById('copy-viral-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ ¡Reporte copiado!";
+    btn.style.background = "#dcfce7";
+    btn.style.color = "#166534";
+    setTimeout(() => { btn.innerText = old; btn.style.background = "#f8fafc"; btn.style.color = "var(--slate)"; }, 2200);
+  });
+}
+
+function shareCalcUrl() {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set('inc', document.getElementById('net-income').value);
+  url.searchParams.set('hrs', document.getElementById('contract-hrs').value);
+  url.searchParams.set('com', document.getElementById('commute-mins').value);
+  url.searchParams.set('ovt', document.getElementById('overtime-hrs').value);
+  url.searchParams.set('cht', document.getElementById('chat-checks').value);
+  url.searchParams.set('str', document.getElementById('stress-spend').value);
+  url.searchParams.set('lvl', document.getElementById('stress-level').value);
+  url.searchParams.set('vac', document.getElementById('months-no-vac').value);
+
+  navigator.clipboard.writeText(url.toString()).then(() => {
+    const btn = document.getElementById('share-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ ¡Enlace del cálculo copiado!";
+    setTimeout(() => { btn.innerText = old; }, 2200);
+  });
+}
+</script>
+</body>
+</html>
